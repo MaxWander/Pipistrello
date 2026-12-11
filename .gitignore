@@ -1,2 +1,21 @@
-# Vom MATLAB-Beispiel erzeugte Audiodatei
+# Arduino, ESP32 und PlatformIO
+build/
+.pio/
+*.elf
+*.bin
+*.hex
+*.map
+
+# Editor und Betriebssystem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Lokale Gerätekonfiguration
+peer_config.h
+.env
+
+# MATLAB und generierte Audiodatei
+*.asv
 sinus_gefaded_Pipistrello.wav
