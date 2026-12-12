@@ -10,6 +10,16 @@ Pipistrello is an assistive helmet prototype for blind people that uses ultrasou
 
 [Systemübersicht](#systemübersicht) · [Mein Beitrag](#mein-beitrag) · [Hardware](#hardware) · [Build und Flash](#build-und-flash)
 
+## Weiterentwicklung · Simulation Lab
+
+**Welche Hindernisse liegen zwischen den Schallkegeln?** Im [Simulation Lab](simulation/README.md) lassen sich der ursprüngliche Aufbau und fünf weitere Sensoranordnungen vergleichen. Eine 3D-Testhalle, die automatische Suche nach Sensorwinkeln und ein optionaler ESP32-S3-Prüfstand ergänzen den Versuch.
+
+[![Die virtuelle Testhalle zeigt die fünf Messrichtungen und den zeitlichen Verlauf der Abstände](simulation/examples/Testhalle.jpg)](simulation/README.md)
+
+[Sechs Entwürfe im Vergleich](simulation/SENSORVERGLEICH.md) · [Sensorwinkel optimieren](simulation/OPTIMIERUNG.md) · [Hardware-in-the-Loop](simulation/HIL.md)
+
+Zum Ausprobieren das Repository herunterladen, entpacken und **`simulation/index.html`** lokal öffnen. Das Labor entstand nach der Diplomarbeit mit Unterstützung von Codex. Alle Abdeckungswerte stammen aus der Simulation. Der Originalaufbau ist im Folgenden dokumentiert.
+
 ## Systemübersicht
 
 Der Unterstützungshelm für blinde Menschen misst in fünf Richtungen, wählt das nächstgelegene gültig erfasste Hindernis und gibt einen Warnton aus der zugehörigen Richtung über Stereo-Kopfhörer aus.
