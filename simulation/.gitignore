@@ -1,0 +1,8 @@
+# Generated offline bundle and local C++ replay binaries
+/PipistrelloLab.html
+/hil
+/hil.exe
+/*.obj
+/*.o
+/*.pdb
+/.cache/
