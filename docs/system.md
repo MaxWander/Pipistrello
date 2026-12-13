@@ -1,53 +1,77 @@
-# Firmware und Schnittstelle
+# Pipistrello firmware reference
 
-## Ablauf der Audioauswahl
+## Sensor 2 wiring
+
+The two project records disagree. Check continuity on the actual board before choosing a mapping.
+
+| Source | Trigger 2 | Echo 2 |
+| --- | --- | --- |
+| [Sensor schematic](../hardware/schematic/sensor_board_schematic.pdf) | GPIO 25 | GPIO 26 |
+| [Sensor sketch](../firmware/sensor_node/sensor_node.ino) | GPIO 26 | GPIO 25 |
+
+The firmware retains the archived V8 assignment. The project archive does not establish which wiring was used on the final helmet.
+
+## Sampling and playback
+
+The sensor task calls `pulseIn` once per channel, with a 30 ms timeout. A second task reads the DS18B20. The firmware uses 20 °C if the probe reports a disconnected device. The speed estimate in m/s is `331.4 + 0.606 × temperature_in_C`.
 
 ```mermaid
 flowchart TD
-    M["Fünf Echozeiten erfassen"] --> T["Abstände mit gemessener Temperatur berechnen"]
-    T --> V{"Mindestens ein gültiges Echo?"}
-    V -- "Ja" --> N["Kleinste gültige Distanz und Sensor-ID senden"]
-    V -- "Nein" --> Z["Sensor-ID 0 senden"]
-    N --> D["Datei nach Sensor-ID auswählen"]
-    D --> L["Lautstärke nach Distanz setzen und WAV abspielen"]
-    Z --> S["Keine Richtungsdatei starten"]
+    A["Measure five echoes in sequence"] --> B["Convert round-trip times to integer cm"]
+    B --> C{"Any valid reading from 1 to 400 cm?"}
+    C -->|"Yes"| D["Send closest sensor and distance"]
+    C -->|"No"| E["Send ID 0 and distance 400"]
+    D --> F["Select WAV and set volume"]
+    E --> G["Skip directional playback"]
 ```
 
-Der Sender prüft die Sensoren beim Start und überträgt einmal den Sensortest und den Akkustand. Im anschließenden Messbetrieb erfolgen die fünf Trigger-/Echo-Messungen nacheinander. Temperaturmessung und Distanzmessung laufen in getrennten FreeRTOS-Tasks. Ein fehlendes Echo oder ein Ergebnis außerhalb des im Code vorgesehenen Bereichs wird verworfen. Der Empfänger verwendet die jüngste vorliegende Hindernismeldung und bearbeitet die Ansagen separat.
+The lowest sensor ID wins a tie. The sensor task waits 500 ms after a scan and display update. The receiver queues status messages separately and keeps only the latest obstacle packet. Playback is synchronous, followed by a 1 s delay. An ID of zero suppresses a new cue and does not interrupt a file already playing. These code timings cannot establish end-to-end latency.
 
-## ESP-NOW-Paketformat
+## ESP-NOW packets
 
-Die Paketlänge bestimmt den Nachrichtentyp. Alle Mehrbyte-Werte verwenden Little Endian.
+Packet length selects the message type. Multi-byte values use little-endian order.
 
-| Paketgröße | Aufbau | Verarbeitung |
-|---|---|---|
-| 2 Byte | Akkustand als `uint16_t` in Prozent | Wählt eine Akkuansage. Die Schwellen liegen bei 80, 60, 40 und 20 Prozent. |
-| 3 Byte | Byte 0 Sensor-ID, Bytes 1–2 Abstand in cm als `uint16_t` | IDs 1–5 wählen eine Audiodatei. ID 0 bedeutet kein gültiges Echo. |
-| 10 Byte | Fünf vorzeichenbehaftete 16-Bit-Abstände in Sensorreihenfolge | `0xFFFF` entspricht −1. Bei fehlendem Echo nennt die Ansage die betreffenden Sensoren. |
+| Bytes | Payload | Interpretation |
+| --- | --- | --- |
+| 2 | Unsigned 16-bit charge estimate | At startup, choose a battery prompt using 80, 60, 40 and 20 percent thresholds. |
+| 3 | One-byte sensor ID and unsigned 16-bit distance in cm | IDs 1–5 select a direction. ID 0 means no valid echo. |
+| 10 | Five signed 16-bit distances in sensor order | Startup check. −1 indicates a missing or rejected echo. |
 
-Die Warnlautstärke im Hindernismodus folgt `1 − min(Abstand, 400) / 400`. Die Obergrenze von 400 cm ist ein Wert aus dem Code.
+The audio node sets volume to `1 − min(distance_cm, 400) / 400`. A return at 400 cm has zero gain. The battery indicator linearly maps ADC-derived voltage to a percentage. It is an estimate.
 
-## Dateien auf der microSD-Karte
+## Audio assets
 
-| Funktion | Dateinamen |
-|---|---|
-| Sensor-IDs 1–5 | `binaural_ele0_azi300.wav`, `binaural_ele0_azi330.wav`, `binaural_ele0_azi0.wav`, `binaural_ele0_azi30.wav`, `binaural_ele0_azi60.wav` |
-| Systemstart | `greeting_pipistrello.wav`, `sensorcheck_starting.wav` |
-| Sensortest | `Attention.wav`, `One.wav`, `Two.wav`, `Three.wav`, `Four.wav`, `Five.wav`, `Please_check.wav`, `All_connected.wav` |
-| Akkustatus | `battery_full.wav`, `battery_high.wav`, `battery_medium.wav`, `battery_low.wav`, `battery_critical.wav` |
+Place the following files in the microSD root. Match the names used in the [receiver](../firmware/audio_node/audio_node.ino).
 
-Das MATLAB-Beispiel in [`generate_warning_tone.m`](../audio/matlab/generate_warning_tone.m) erzeugt eine WAV-Datei mit dem Ausgangston in der aktuell im Skript eingestellten Frequenz von 443 Hz. Die fünf richtungsabhängigen Dateien benötigen binaurale Aufbereitung. Die Archiv-Audiodateien und die HRTF-Datensätze sind nicht Bestandteil dieses Repos.
+| Event | WAV files |
+| --- | --- |
+| Sensor IDs 1 through 5 | `binaural_ele0_azi300.wav`, `binaural_ele0_azi330.wav`, `binaural_ele0_azi0.wav`, `binaural_ele0_azi30.wav`, `binaural_ele0_azi60.wav` |
+| Power on | `greeting_pipistrello.wav`, `sensorcheck_starting.wav` |
+| Sensor status | `Attention.wav`, `One.wav`, `Two.wav`, `Three.wav`, `Four.wav`, `Five.wav`, `Please_check.wav`, `All_connected.wav` |
+| Battery | `battery_full.wav`, `battery_high.wav`, `battery_medium.wav`, `battery_low.wav`, `battery_critical.wav` |
 
-## Build-Umgebung
+The [MATLAB example](../audio/matlab/generate_warning_tone.m) creates a 443 Hz source tone with fades. Creating the five stereo cues requires a separate binaural processing step.
 
-In den Projektunterlagen sind Arduino IDE 2.3.4, MATLAB R2024b, Audacity 3.7.1, Inventor 2025 und Altium 2022 dokumentiert. Die ursprüngliche ESP32-Core-Version ist dort offen. Der Code des Empfängers verwendet die ESP-NOW-Callback-Signatur mit Empfangsmetadaten.
+## Build environment
 
-## Anschluss abgleichen
+The original project records Arduino IDE 2.3.4, MATLAB R2024b, Audacity 3.7.1, Inventor 2025 and Altium 2022. The archive omits the original ESP32 core version.
 
-Im PDF-Schaltplan der Sensorplatine ist `Trig2` mit GPIO 25 und `Echo2` mit GPIO 26 verbunden. Im archivierten Sender V8 stehen diese beiden Zuordnungen umgekehrt. Der Sketch behält die Zuordnung des archivierten Senders bei. Vor dem Flashen für einen konkreten Aufbau die Verkabelung von Sensor 2 prüfen und die beiden Pin-Definitionen bei Bedarf anpassen.
+The following versions describe the attempted build environment. Compilation stopped before the Windows Xtensa compiler could start. Compatibility still needs verification.
 
-## Herkunft der Firmware
+| Component | Version or target |
+| --- | --- |
+| Arduino CLI and ESP32 core | CLI 1.5.1, `esp32:esp32@3.2.1` |
+| Sensor node | U8g2 2.36.19, OneWire 2.3.8, DallasTemperature 4.0.6, Adafruit GFX Library 2.0.0, Adafruit SSD1306 2.5.18, Adafruit BusIO 1.17.4 |
+| Audio node | audio-tools 1.3.0, audio-driver 0.3.2, ES8388 Audio Kit V1 |
+| Compilation targets | `esp32:esp32:esp32` for the two helmet sketches and `esp32:esp32:esp32s3` for the optional test rig |
 
-Für Sender und Empfänger dient das vollständige ESP-NOW-Paar **V8/V5** im Archivpfad `Gmach/ESP_NOW` als Grundlage. Im Diplomarbeitsarchiv liegen gleich benannte, abweichende Dateien für die Dokumentationsabgabe. Die I²C-Entwicklungsvariante gehört zur Vorgeschichte der Funklösung.
+From the repository root, with the core and libraries installed, run the following compile checks. Set the target to match your specific board before upload.
 
-Für das Repository wurden die Geräteadresse ausgelagert, Debug-Ausgaben und unbenutzte Codeblöcke entfernt und SD-Zugriffe aus dem WLAN-Callback in die Hauptschleife verschoben. Bei einer Messung ohne gültiges Echo sendet der Sensor-Knoten jetzt ID 0. Die Ordner unter `firmware/examples` enthalten separat benannte Entwicklungsbeispiele.
+```sh
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/sensor_node
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/audio_node
+```
+
+## Firmware provenance
+
+The sender and receiver derive from the V8/V5 ESP-NOW pair in the joint project archive. An earlier I²C design also appears in the original records. The repository version moves the peer address to local configuration, transfers SD access from the radio callback to the main loop, and sends ID 0 when a scan yields no valid echo.

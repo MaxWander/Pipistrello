@@ -1,98 +1,73 @@
 # Pipistrello
 
-## Summary
+Pipistrello is a helmet prototype that uses five ultrasonic sensors and directional audio to help a blind wearer locate the nearest obstacle.
 
-Pipistrello is an assistive helmet prototype for blind people that uses ultrasound to detect obstacles and binaural audio to indicate their direction. Sebastian Gmach and Maximilian Wander built it over two years at HTL Anichstraße in Innsbruck.
+**Mechatronics category winner, Tiroler Ingenieurpreis 2025** · Two-year HTL diploma project · Final grade **Sehr gut** (highest grade)
 
-**Kategoriesieger Mechatronik beim Tiroler Ingenieurpreis (TINIP) 2025** · Diplomarbeit **Sehr gut** · Biomedizin- und Gesundheitstechnik
+<img src="media/pipistrello_helmet.jpg" width="370" alt="Prototype helmet with five forward-facing ultrasonic modules and a top-mounted electronics enclosure">
 
-<img src="media/pipistrello_helmet.jpg" width="370" alt="Fertiger Pipistrello-Helm mit vorne angeordneten Ultraschallsensoren und oben montiertem Elektronikgehäuse">
+## What I built
 
-[Systemübersicht](#systemübersicht) · [Mein Beitrag](#mein-beitrag) · [Hardware](#hardware) · [Build und Flash](#build-und-flash)
+**Maximilian Wander** — I selected and tested the sensors, implemented temperature compensation and battery monitoring, designed the boards and enclosure, and made the 3D-printed mounts. I also worked on the radio link and the decision logic that selects the warning sound.
 
-## Systemübersicht
+**Sebastian Gmach** and I developed the helmet at HTL Anichstraße in Innsbruck. We worked together on the warning tones, binaural cues and playback on the second ESP32. The [MATLAB tone generator](audio/matlab/generate_warning_tone.m) comes from that part of the project.
 
-Der Unterstützungshelm für blinde Menschen misst in fünf Richtungen, wählt das nächstgelegene gültig erfasste Hindernis und gibt einen Warnton aus der zugehörigen Richtung über Stereo-Kopfhörer aus.
+## How the helmet works
+
+A single warning tone can convey two pieces of information. The choice of stereo recording indicates direction. Its playback level decreases as the obstacle gets farther away.
 
 ```mermaid
 flowchart TD
-    S["5 × Ultraschall und Temperaturfühler"] --> M1["Mikrocontroller 1 · ESP32 DevKit"]
-    M1 --> E["ESP-NOW · Sensor-ID, Distanz und Status"]
-    E --> M2["Mikrocontroller 2 · ESP32 Audio Kit"]
-    M2 --> A["Binaurale WAV-Ausgabe · Stereo-Kopfhörer"]
-    D["microSD · Audiodateien"] --> M2
-    B["LiPo-Akkus und Ladeplatine"] --> M1
-    B --> M2
+    U["5 × HC-SR04"] --> S["ESP32 DevKit · ranging and nearest echo"]
+    T["DS18B20 · temperature"] --> S
+    B["Battery voltage"] --> S
+    S --> D["Two OLED displays"]
+    S -->|"ESP-NOW · sensor ID, distance and status"| A["ESP32 Audio Kit · ES8388"]
+    M["microSD · directional WAV files"] --> A
+    A --> H["Stereo headphones"]
 ```
 
-## Mein Beitrag
+The sensor node measures the five channels in sequence. A separate FreeRTOS task updates temperature. When no echo is valid, the transmitter sends ID 0 so the receiver skips the next directional cue. See the [packet format and timing notes](docs/system.md).
 
-Wir haben Pipistrello zu zweit entwickelt. Meine Schwerpunkte als **Maximilian Wander** waren:
+| Subsystem | Design files and software |
+| --- | --- |
+| Ranging and battery display | [Sensor firmware](firmware/sensor_node/sensor_node.ino) · [Sensor schematic](hardware/schematic/sensor_board_schematic.pdf) |
+| Audio and radio | [Receiver firmware](firmware/audio_node/audio_node.ino) · [Required sound files](docs/system.md#audio-assets) |
+| Power and layout | [Charging board](hardware/schematic/power_board_schematic.pdf) · [PCB top](hardware/pcb/sensor_board_top.png) · [PCB bottom](hardware/pcb/sensor_board_bottom.png) |
+| Standalone sketches | [OLED startup](firmware/examples/oled_startup_demo/) · [Temperature compensation](firmware/examples/temperature_compensated_ranging_demo/) |
 
-- Gesamte Sensorik, von der Auswahl und Erprobung bis zur temperaturkorrigierten Abstandsmessung.
-- Batteriemanagement einschließlich Spannungsmessung und Ladezustandsanzeige.
-- Hardwaredesign und Umsetzung von Platine, Gehäuse, Halterungen und 3D-Druckteilen.
-- Verbindung zum Audio-Mikrocontroller und Entscheidungslogik zur Auswahl der Audiodateien.
+## Test the selection logic on a PC
 
-## Beitrag von Sebastian Gmach
+The [Simulation Lab](https://github.com/MaxWander/Pipistrello/tree/simulation-lab/simulation) extends the diploma project with a virtual test hall, a sensor layout comparison and an optional ESP32-S3 test rig. I developed this extension after the diploma project with assistance from Codex.
 
-- Sebastian hat Pipistrello über zwei Jahre gemeinsam mit mir entwickelt.
-- Zur gemeinsamen Arbeit gehörten die Aufbereitung der Warntöne, das binaurale Feedback und die Wiedergabe auf dem zweiten Mikrocontroller. Das MATLAB-Beispiel stammt aus diesem Projektteil.
-- Sebastian hat der Aufnahme seiner Beiträge und der Veröffentlichung des gemeinsamen Quellcodes unter MIT zugestimmt.
+The desktop suite passed **40 tests** and reproduced all **48 rows** of the layout comparison. A separate C++ replay checked the test rig sketch against **1,000 recorded simulation frames**. These checks cover software behavior. Measuring warning latency and ranging error on the assembled helmet is still open.
 
-## Hardware
+```sh
+git clone --branch simulation-lab https://github.com/MaxWander/Pipistrello.git
+cd Pipistrello/simulation
+node verify.cjs
+```
 
-| Bauteil | Aufgabe |
-|---|---|
-| 5 × HC-SR04 | Ultraschallmessung in fünf Richtungen |
-| 1 × DS18B20 | Temperatur für die Korrektur der Schallgeschwindigkeit |
-| ESP32 DevKit | Messung, OLED-Anzeige, Akkuüberwachung und Funkübertragung |
-| ESP32 Audio Kit, ES8388 | Funkempfang, WAV-Dekodierung und Stereo-Ausgabe |
-| microSD und Stereo-Kopfhörer | Speicher und Ausgabe der Tonsignale |
-| 2 × SSD1306-OLED | Anzeige von Sensorwerten und Batteriestatus |
-| LiPo-Akkus und TP4056-Lademodule | Stromversorgung und Laden |
-| Platinen, Gehäuse und Halterungen | Elektrischer und mechanischer Aufbau |
+Use Node.js 22 or newer for the tests. To explore the lab without installing Node.js, open `simulation/index.html` from the downloaded `simulation-lab` branch in a desktop browser.
 
-| Dokument | Export |
-|---|---|
-| Schaltplan Sensorplatine | [PDF](hardware/schematic/sensor_board_schematic.pdf) · [PNG](hardware/schematic/sensor_board_schematic.png) |
-| Schaltplan Ladeplatine | [PDF](hardware/schematic/power_board_schematic.pdf) · [PNG](hardware/schematic/power_board_schematic.png) |
-| Layout Sensorplatine | [Bottom-Layer](hardware/pcb/sensor_board_bottom.png) · [Top-Layer](hardware/pcb/sensor_board_top.png) |
+## Build the helmet firmware
 
-Foto und Platinenabbildungen stammen aus der finalen Diplomarbeit, Abbildungen 45, 63 und 69–71. Der Schaltplan dokumentiert auch Anschlüsse aus der Entwicklung. Die Firmware in diesem Repo verwendet ESP-NOW zwischen den Controllern. Details zur [Abweichung bei Sensor 2](docs/system.md#anschluss-abgleichen) stehen in der technischen Dokumentation.
+1. Install the Arduino IDE and the ESP32 board package. The [build notes](docs/system.md#build-environment) list the library versions and board targets.
+2. **Check sensor 2 before flashing.** The schematic and the sensor sketch swap GPIO 25 and 26. [Compare the two mappings](docs/system.md#sensor-2-wiring) with the actual board.
+3. Put your own WAV files on the microSD card. Build and upload `firmware/audio_node/audio_node.ino` for the audio board. Read the station address in the serial monitor at 115200 baud.
+4. Copy [peer_config.example.h](firmware/sensor_node/peer_config.example.h) to `peer_config.h` in the same folder. Set the six address bytes locally. Git ignores this file.
+5. Build and upload `firmware/sensor_node/sensor_node.ino` for the sensor board. Start the audio board first. Test each sensor individually on the bench, then remove all targets and check that no new directional cue starts.
 
-## Software
+This research prototype is intended for bench testing. The current firmware still needs a verified build and an end-to-end bench test. It has not been validated as a navigation aid.
 
-| Ordner | Inhalt |
-|---|---|
-| [Sensor-Firmware](firmware/sensor_node/) | Fünf Distanzmessungen, Temperaturkorrektur, OLED-Anzeigen und ESP-NOW-Sender |
-| [Audio-Firmware](firmware/audio_node/) | ESP-NOW-Empfang, Sensor- und Akkuansagen und richtungsabhängige WAV-Ausgabe |
-| [Arduino-Beispiele](firmware/examples/) | Eigenständige Demonstratoren für OLED-Startmenü und temperaturkorrigierte Messung |
-| [MATLAB](audio/matlab/) | Ausgangston mit Ein- und Ausblendung, Visualisierung und WAV-Export |
-| [Technische Dokumentation](docs/system.md) | Paketformat, Auswahl der Audiodateien und Herkunft der Firmware |
+## Lessons and next measurements
 
-Die Sensor-Firmware überträgt die **Sensornummer und Distanz** des nächstgelegenen gültigen Echos. Die Audio-Firmware ordnet der Sensornummer die passende WAV-Datei zu und stellt die Lautstärke anhand der Distanz ein. Der [Ablauf und die Bytes auf der Schnittstelle](docs/system.md) sind separat dokumentiert.
+A working distance measurement says little about the delay a wearer experiences. Echo timeouts, the scan interval and audio playback all contribute. The next experiment should timestamp each stage separately.
 
-## Build und Flash
+- [TODO: Report median and 95th-percentile delay from stimulus to audio onset, with sample count.]
+- [TODO: Measure range error by angle and temperature, then log current draw and runtime.]
+- [TODO: Add a short bench video showing one target crossing all five channels.]
 
-1. Arduino IDE installieren und das [ESP32-Boardpaket von Espressif](https://developer.espressif.com/blog/2025/10/arduino-get-started/) einrichten.
-2. Für den Sensor-Sketch über die Bibliotheksverwaltung **U8g2**, **OneWire**, **DallasTemperature**, **Adafruit GFX Library** und **Adafruit SSD1306** installieren. Für den Audio-Sketch [Arduino Audio Tools](https://github.com/pschatzmann/arduino-audio-tools) und [Arduino Audio Driver](https://github.com/pschatzmann/arduino-audio-driver) als Arduino-Bibliotheken installieren. Die Build-Umgebung steht in der [technischen Dokumentation](docs/system.md#build-umgebung).
-3. [`audio_node.ino`](firmware/audio_node/audio_node.ino) öffnen, das passende ESP32-Boardprofil und den USB-Port wählen. Für die serielle Ausgabe den Monitor auf **115200 Baud** stellen. Die Firmware gibt beim Start die ESP-NOW-Adresse des Audio-Boards aus.
-4. [`peer_config.example.h`](firmware/sensor_node/peer_config.example.h) neben dem Sensor-Sketch als `peer_config.h` speichern und dort die sechs Bytes der Audio-Board-Adresse eintragen. Diese lokale Datei wird von Git ignoriert.
-5. [`sensor_node.ino`](firmware/sensor_node/sensor_node.ino) öffnen, das passende Sensor-Boardprofil und den USB-Port wählen. Beide Sketches erst kompilieren und dann jeweils auf das zugehörige Board laden.
-6. Für Audio am Prüfaufbau eigene WAV-Dateien mit den [erwarteten Dateinamen](docs/system.md#dateien-auf-der-microsd-karte) in das Wurzelverzeichnis der microSD-Karte legen. Danach zuerst das Audio-Board und dann das Sensor-Board starten.
+## Credits and license
 
-> [!NOTE]
-> Pipistrello ist ein Diplomarbeitsprototyp für Versuche am Prüfaufbau. Der Warnbetrieb mit der aufbereiteten Firmware muss am Helm überprüft werden.
-
-## Ergebnisse
-
-- **Kategoriesieger Mechatronik**, Tiroler Ingenieurpreis (TINIP) 2025.
-- Die Diplomarbeit wurde mit **Sehr gut** bewertet.
-- Messwerte für diese Repository-Fassung sind noch zu ergänzen.
-
-## Lizenz und Kontakt
-
-Der eigene Quellcode steht unter der [MIT-Lizenz](LICENSE). Externe Bibliotheken haben ihre jeweiligen Lizenzen. Die Abbildungen sind mit Zustimmung der Projektautoren als Projektdokumentation enthalten.
-
-**Maximilian Wander** · [GitHub profile](https://github.com/MaxWander)
+Sebastian Gmach agreed to publication of our shared code under the [MIT license](LICENSE). The helmet photograph and board illustrations are reproduced from our diploma project with the authors' permission. Third-party libraries retain their own licenses. The original audio recordings and HRTF data are excluded.
