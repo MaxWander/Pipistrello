@@ -1,21 +1,30 @@
-# Arduino, ESP32 und PlatformIO
+# Arduino, ESP32 and PlatformIO
 build/
 .pio/
 *.elf
 *.bin
 *.hex
 *.map
+*.o
+*.a
 
-# Editor und Betriebssystem
+# Board-specific configuration
+peer_config.h
+
+# MATLAB and generated audio
+*.asv
+*.m~
+sinus_gefaded_Pipistrello.wav
+
+# Local editor and OS files
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# Lokale Gerätekonfiguration
-peer_config.h
+# Local credentials
 .env
-
-# MATLAB und generierte Audiodatei
-*.asv
-sinus_gefaded_Pipistrello.wav
+.env.*
+!.env.example
+*.pem
+*.key

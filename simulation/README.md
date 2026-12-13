@@ -1,48 +1,73 @@
-# Pipistrello · Simulation Lab
+# Pipistrello Simulation Lab
 
-**Wie viel Raum vor dem Helm erfassen fünf Ultraschallsensoren, und welche Änderung schließt die größten Lücken?** Das Labor verbindet eine begehbare 3D-Testhalle, die Suche nach Sensorwinkeln und einen Prüfstand für die Auswahl des nächsten Hindernisses.
+Where do obstacles fall between the ultrasonic beams? This browser lab compares sensor layouts, lets you move through a virtual room and tests which echo the helmet would select.
 
-[Sechs Entwürfe im Vergleich](SENSORVERGLEICH.md) · [Winkel optimieren](OPTIMIERUNG.md) · [ESP32-Prüfstand](HIL.md) · [Handbuch](HANDBUCH.md) · [Diplomarbeit](../README.md)
+[Helmet project](../README.md) · [Layout data](examples/Sensorvergleich.csv) · [ESP32-S3 test rig](firmware/README.md)
 
-![Testhalle mit fünf simulierten Schallkegeln, Distanzverlauf und aktiver Auswahl von S3](examples/Testhalle.jpg)
+![Five simulated beams, an obstacle and the live distance traces](examples/Testhalle.jpg)
 
-## In zwei Minuten ausprobieren
+## Try a failure in two minutes
 
-1. Den Zweig mit dem Labor als ZIP herunterladen und entpacken oder das Repository klonen. **`simulation/index.html` lokal in Chrome oder Edge öffnen.** Die GitHub-Dateiansicht zeigt nur den Quelltext. Für die Simulation braucht es keine Installation und kein Board.
-2. **Testfahrt** starten. In der Testhalle folgen die Messwerte den Hindernissen. Auf **S3** klicken und beobachten, welche Richtung die Logik nach seinem Ausfall auswählt.
-3. **Sensorvergleich** öffnen. Zuerst den Nahbereich für fünf Ultraschallsensoren mit und ohne mittigen optischen Laufzeitsensor (ToF) vergleichen. Danach **Weiß · 0 klx** und **Volles Sichtfeld** auswählen. Jetzt verschiebt sich die Reihenfolge der Entwürfe.
-4. Unter **Optimierung** sieben Sensoren wählen, **Mitte auf 0° / 0° fixieren** aktivieren und mit **Ausfall verkraften** suchen. Mit **Kandidat einsetzen** kommt der Entwurf in die Testhalle.
+Open `simulation/index.html` from the downloaded `simulation-lab` branch in desktop Chrome or Edge. The interface is in German. The standalone simulation needs no board, build or web server.
 
-## Wie die Versuche zusammenhängen
+1. Click **Testfahrt** to move through the hall. Watch the sensor ID above the distance plot.
+2. Disable **S3**. Observe how the selected direction changes when the center sensor drops out.
+3. Open **Prüfstand**, choose **Virtuelles Board**, enable **Eine falsche Antwort simulieren** and run the short test. Check which frame the comparison flags.
+4. Open **Sensorvergleich** to compare six layouts. Use **Optimierung** to search alternative angles and apply a candidate to the hall.
 
-| Versuch | Eingabe | Auswertung |
-| --- | --- | --- |
-| [Sensorvergleich](SENSORVERGLEICH.md) | Sechs feste Entwürfe, 12.000 einzelne Kugelziele | Gesamt-, Front-, Nah- und Fernabdeckung sowie Ausfall eines Moduls |
-| [Optimierung](OPTIMIERUNG.md) | Drei bis neun Ultraschallmodule, Suchziel und Höhenbereich | Kandidat mit Azimut und Neigung je Modul, separater Testdatensatz |
-| [Testhalle](HANDBUCH.md) | Fünf Szenen mit Quadern, Bewegung und Messfehlern | Echoverlauf, synthetischer Richtungston und zwei Auswahlregeln |
-| [Prüfstand](HIL.md) | Fünf virtuelle Distanzkanäle, 100 oder 1.000 Zyklen | Soll-Ist-Vergleich im Browser oder per USB mit [separatem Sketch](firmware/README.md) |
+## One experiment
 
-Die Testhalle modelliert Ultraschall. ToF und Kamera gehören zur separaten Geometriestudie. Das Kameramodell prüft Bildlage und Größe. Objekte und Ampelfarben erkennt es nicht.
+The default comparison uses 12,000 synthetic targets with the same positions for every design. Their ranges span 0.4–4 m. The table shows how many fall within at least one modeled beam.
 
-## An der Simulation weiterarbeiten
+| Fixed layout | Targets covered | Coverage | Worst single-module loss, remaining coverage |
+| --- | ---: | ---: | ---: |
+| Five ultrasonic modules | 3,957 | 32.98% | 25.72% |
+| Seven ultrasonic modules | 5,970 | 49.75% | 42.70% |
+| Nine ultrasonic modules | 7,205 | 60.04% | 53.64% |
 
-Im Verzeichnis `simulation/` mit Node.js 22 oder neuer ausführen. Die Oberfläche funktioniert direkt aus den Quelldateien. Der Build ist optional.
+The angles change along with the module count. The comparison measures geometric coverage under those assumptions. It cannot predict how often a physical sensor would detect an obstacle. The camera model only checks projected size and field of view.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    T["Seeded target set"] --> S["Compare six fixed layouts"]
+    O["Search angles and tilt"] --> V["3D test hall"]
+    V --> F["Five simulated ranges"]
+    F --> B["Browser reference"]
+    F --> R["Virtual peer or ESP32-S3 over USB"]
+    B --> C["Compare ID and distance"]
+    R --> C
+```
+
+The layout study and moving hall use different scenarios. [architectures.js](src/architectures.js) computes coverage. [optimizer.js](src/optimizer.js) searches for angles. [model.js](src/model.js) models the moving scene. [rig.js](src/rig.js) and [serial.js](src/serial.js) handle replay and serial I/O.
+
+## Reproduce the checks
+
+From `simulation/`, use Node.js 22 or newer. No npm dependencies are required.
 
 ```sh
 node verify.cjs
-node study.cjs
-node build.cjs
 ```
 
-- **Prüfen** · `verify.cjs` führt die Tests aus und vergleicht alle 48 Ergebniszeilen mit der gespeicherten [Referenz](examples/Sensorvergleich.csv). Der zusätzliche [C++-Test](HANDBUCH.md#entwicklung-und-tests) spielt den Sketch auf dem PC durch.
-- **Ändern** · In [architectures.js](src/architectures.js) liegen Winkel, Reichweitenprofile und Auswertung. [optimizer.js](src/optimizer.js) sucht neue Layouts. [model.js](src/model.js) enthält die Testhallengeometrie. [rig.js](src/rig.js) und [serial.js](src/serial.js) steuern die Prüfläufe.
-- **Vergleichen** · Nach einer bewussten Modelländerung mit `node study.cjs` die CSV neu berechnen. Änderungen prüfen, Annahmen im Versuchsbericht aktualisieren und die Tests erneut ausführen. Beim Hinzufügen eines Entwurfs auch die Tests zu Varianten und Zeilenzahl ergänzen.
-- **Weitergeben** · `node build.cjs` erzeugt `PipistrelloLab.html` als einzelne Offline-Datei inklusive Foto. Die Git-Historie enthält die editierbaren Quellen.
+On Node.js 24.22.3, **40 tests passed** and the regenerated layout study matched all **48 data rows** in [Sensorvergleich.csv](examples/Sensorvergleich.csv). Running `node study.cjs` without `--check` overwrites that CSV. The optional `node build.cjs` bundles the app into `PipistrelloLab.html`.
 
-## Stand und Grenzen
+For the desktop replay, run the following in a Visual Studio Developer Command Prompt.
 
-Maximilian Wander und Sebastian Gmach entwickelten den ursprünglichen Helm gemeinsam an der HTL Anichstraße Innsbruck. Das Labor entstand später mit Unterstützung von Codex. Es ist ein unkalibriertes Simulationsmodell. Für einen validierten digitalen Zwilling fehlen Vergleichsmessungen am realen Helm.
+```bat
+cl /nologo /EHsc /std:c++17 /I tests\mock tests\hil.cpp /Fe:hil.exe
+node tests/replay.cjs hil.exe
+```
 
-Die 40 automatisierten Tests und 1.000 Referenzzyklen des Sketches am PC wurden geprüft. Der ESP32-S3-Build und ein Versuch über eine echte USB-Verbindung sind offen. Keine Freigabe zur Navigation. Der USB-Sketch ersetzt beim Flashen das bisherige Programm auf dem Board. Vorher sichern.
+The C++ sketch passed **1,000 replay frames**, five malformed input cases and one boundary case with a mock serial port. A physical USB run and an ESP32-S3 build remain open.
 
-[MIT-Lizenz](../LICENSE) · Das Helmfoto stammt aus der gemeinsamen Diplomarbeit.
+## Next experiment
+
+Measure a real target at the edges of two adjacent beams and compare the results against the model before optimizing another layout.
+
+- [TODO: Add measured beam profiles and an evaluation on held-out physical targets.]
+- [TODO: Add a screen recording of the S3 dropout and the injected failure.]
+
+The original helmet was a joint project by Maximilian Wander and Sebastian Gmach. I developed the simulation afterwards with help from Codex. The helmet photo comes from our diploma project. [MIT license for the code](../LICENSE).
+
+Detailed notes in German cover the [model assumptions](SENSORVERGLEICH.md), [angle search](OPTIMIERUNG.md), [test rig](HIL.md) and [user guide](HANDBUCH.md).
