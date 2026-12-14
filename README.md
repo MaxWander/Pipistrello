@@ -1,67 +1,54 @@
-![Pipistrello — a wearable prototype that turns ultrasonic echoes into directional sound. Mechatronics winner, Tiroler Ingenieurpreis 2025.](media/portfolio.jpg)
-
-![Two ESP32 boards, five HC-SR04 sensors, FreeRTOS and ESP-NOW](media/figures/platform.svg)
-
-[System](docs/overview.md) · [Mechanics](docs/mechanics.md) · [Electronics](docs/electronics.md) · [Firmware](docs/system.md) · [Simulation](simulation/README.md) · [Results](docs/verification.md)
-
 # Pipistrello
 
-How much can a single sound tell a blind or low-vision listener? Our helmet selects the closest valid echo from five ultrasonic sensors. The stereo recording signals **direction**. The playback level signals **distance**.
+Sebastian Gmach and I built this helmet to help blind and low-vision wearers locate obstacles by sound. Five HC-SR04 modules measure distance. The nearest valid reading determines which of five stereo recordings plays through the headphones. The closer the obstacle, the louder the tone.
 
-**[Watch the 15-second simulation](media/gallery/hall-test.mp4)** · **[Explore the design files](#engineering-guide)** · **[Run the lab](#try-it-offline)**
+<p align="center">
+  <a href="docs/sensing.md"><img src="media/gallery/funnel-test.png" width="32%" alt="Mobile breadboard with a pink funnel fitted over one ultrasonic transducer"></a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="docs/mechanics.md"><img src="media/pipistrello_helmet.jpg" width="38%" alt="Our assembled helmet with five black sensor housings in adjustable clips and sleeved cables"></a>
+</p>
 
-## Who built it
+I tried the pink funnel on the left to narrow the ultrasonic beam. It made a partly open door **harder** to pick up. I left the transducers exposed on the helmet. Each housing pivots in its own clip, so I could tilt one sensor without printing another carrier.
 
-**Maximilian Wander** evaluated three sensor technologies, designed the carrier and enclosures in Inventor, integrated adjustable mounts and printed the parts. He designed the Altium boards and power supply, and implemented parallel FreeRTOS ranging experiments and temperature compensation.
+I'm **Maximilian Wander**. I worked on sensor selection and acquisition, designed the carrier, enclosures and PCBs, printed the parts and built the power supply. **Sebastian Gmach** led the software and audio work, including the binaural recordings, ESP-NOW link and spoken status messages. We integrated and tested the helmet together at HTL Anichstraße in Innsbruck.
 
-**Sebastian Gmach** led software and feedback development, including binaural processing, ESP-NOW integration, spoken status messages and audio playback. We integrated the hardware and software and tested the prototype together.
+[Website (open locally)](index.html) · [Development log](docs/overview.md#development-record) · [Firmware setup](docs/system.md#bench-setup) · [Simulation](simulation/README.md)
 
-Our two-year diploma project at **HTL Anichstraße, Innsbruck** received the grade *Sehr gut* and won the Mechatronics category of the **2025 Tiroler Ingenieurpreis**. [Development timeline](docs/overview.md#development-record)
+## What changed on the bench
 
-## Inside the helmet
+**We kept plugging the sensor leads in backwards.** I used the shape of the assembled holder to model a plug that only fits one way. The number on each plug identifies the channel. [Connector drawing](docs/mechanics.md#a-plug-that-only-fits-one-way) · [Enclosure revisions](docs/mechanics.md#making-room-for-the-electronics)
 
-[![Exploded CAD rendering of the curved support, five mounting clips, sensor housings, retaining rings and fasteners](media/cad/sensor-array-exploded-light.webp)](docs/mechanics.md)
+[![Exploded CAD view of the carrier, five clips, fasteners, sensor housings and retaining rings](media/cad/sensor-array-exploded-light.webp)](docs/mechanics.md)
 
-*Five adjustable modules on a printed carrier. The case, clip and ring design comes from [SavageRodent](docs/credits.md#images-and-models).*
+*I designed the carrier around [SavageRodent’s adjustable cradle](docs/credits.md#images-and-models). Each clip bolts to the carrier with two M3 screws.*
 
-[![Sensor ESP32 selects an echo, sends the ID and distance over ESP-NOW and the audio ESP32 plays a binaural WAV file through headphones](media/figures/signal-path.svg)](docs/overview.md)
+**The supply voltage dropped from 3.7 V to 0.9 V under load.** A second cell gave the same result in the old holder. The system ran when we bypassed the holder board. Later, after we switched to ESP-NOW, a separate supply problem led us to give the audio board its own cell. I moved the mounting points on the [rear enclosure](docs/mechanics.md#making-room-for-the-electronics) to make room for the third cell. [Power schematic](hardware/schematic/power_board_schematic.pdf)
 
-The [parallel prototype](docs/sensing.md#parallel-prototype-and-integrated-sender) assigns a FreeRTOS task to each sensor. The **integrated sender scans in sequence** while another task reads temperature. A missing echo on every channel produces ID 0, so no new directional sound starts.
+**The sensor PCB still has an audio data header.** We originally sent distances over I²C. On our Audio Kit, polling for readings interrupted playback. Sebastian got it working by alternating between reading and playing. We eventually switched the link to ESP-NOW to avoid restarting both interfaces every cycle. [Board photos and layout](docs/electronics.md#from-layout-to-copper)
 
-## Engineering guide
+## From a reading to a sound
 
-| Design question | Record | Implementation |
-| --- | --- | --- |
-| Why choose ultrasound over optical sensing? | [Sensor trials and temperature correction](docs/sensing.md) | [Ranging demo](firmware/examples/temperature_compensated_ranging_demo/) · [OLED demo](firmware/examples/oled_startup_demo/) |
-| How do five modules fit on a headband? | [Mounts and enclosure revisions](docs/mechanics.md) | [Assembled carrier](media/cad/sensor-array-light.webp) · [Module breakdown](media/cad/sensor-module-exploded-light.webp) |
-| Why does audio have its own cell? | [Tracing a voltage collapse](docs/electronics.md) | [Power schematic](hardware/schematic/power_board_schematic.pdf) · [Sensor schematic](hardware/schematic/sensor_board_schematic.pdf) |
-| What does the three-byte packet mean? | [One frame from echo to sound](docs/overview.md#follow-one-reading) | [Sender](firmware/sensor_node/sensor_node.ino) · [Receiver](firmware/audio_node/audio_node.ino) · [MATLAB tone](audio/matlab/generate_warning_tone.m) |
+The [sensor ESP32](firmware/sensor_node/sensor_node.ino) scans the five channels in sequence. A separate task reads temperature. My earlier [OLED](firmware/examples/oled_startup_demo/) and [temperature](firmware/examples/temperature_compensated_ranging_demo/) experiments ran one FreeRTOS task per channel. [Sensor trials and timing](docs/sensing.md)
 
-| Breadboard trial | Prototype PCB | Single-module assembly |
-| --- | --- | --- |
-| [![Bench setup with two ultrasonic modules](media/gallery/ranging-bench.jpg)](docs/sensing.md) | [![ESP32 and converter on an early etched board](media/gallery/board-components.jpg)](docs/electronics.md#from-layout-to-copper) | [![Separated sensor case, ultrasonic board, mounting clip and rings](media/cad/sensor-module-exploded-light.webp)](docs/mechanics.md) |
+[![Signal path through the sensor ESP32, the three-byte ESP-NOW packet and the audio ESP32 to headphones](media/figures/signal-path.svg)](docs/overview.md#follow-one-reading)
 
-## Where the beams leave gaps
+With sensor 2 at 85 cm and sensor 3 at 86 cm, the sender picks sensor 2. The [receiver](firmware/audio_node/audio_node.ino) reads `02 55 00`, selects the 330° WAV and sets the level to 0.7875. [This example](docs/overview.md#follow-one-reading) uses a simulated scan. The [MATLAB script](audio/matlab/generate_warning_tone.m) generates the source tone. The finished stereo files and speech recordings are excluded.
 
-[![Virtual test hall with five ultrasonic beams, S3 selected at 1.63 metres and a live plot of distances](media/gallery/test-hall.jpg)](media/gallery/hall-test.mp4)
+**Before wiring a board**, check [sensor 2](docs/system.md#sensor-2-wiring). The [schematic](hardware/schematic/sensor_board_schematic.pdf) and sketch swap GPIO 25 and 26. The installed pinout, [sensor angles](docs/mechanics.md#three-angle-references) and ESP32 target builds are still unverified. The prototype has not been validated as a navigation aid.
 
-In a separate study, the five-module layout intersected **3,957 of 12,000 synthetic targets**. Disabling the most consequential module reduced geometric coverage from **32.98% to 25.72%**. These figures apply to the model. The real helmet’s detection rate and warning latency remain unmeasured.
+## After the diploma
 
-Maximilian developed the [Simulation Lab](simulation/README.md) after the diploma with assistance from Codex. The desktop suite passed **40 tests** and reproduced all **48 study rows**. A separate [C++ replay](simulation/README.md#reproduce-the-checks) checked **1,000 simulated frames** through a mock serial port. [Assumptions, results and open measurements](docs/verification.md)
+I built the [simulation](simulation/README.md) with help from Codex to investigate the gaps between beams. With the five nominal directions, the model intersected 3,957 of 12,000 synthetic targets (32.98%). Disabling S2 left 25.72%. Those numbers describe the model geometry. We have no corresponding detection rate or end-to-end delay for the helmet.
 
-## Try it offline
+[![Five simulated beams in the test hall with the centre channel selected](media/gallery/test-hall.jpg)](media/gallery/hall-test.mp4)
 
-Open **[index.html](index.html)** from an extracted copy of this repository for the English project walkthrough. Open **[simulation/index.html](simulation/index.html)** for the original German lab in a desktop browser. Choose **Testfahrt** for the moving scene or **Sensorvergleich** for the six layouts. Both pages work without a server.
+[15-second simulation clip](media/gallery/hall-test.mp4) · [Study data](simulation/examples/Sensorvergleich.csv) · [Test results and open measurements](docs/verification.md)
 
-For reproducible software checks, run these commands from the repository root with Node.js 22 or newer.
+To run it locally, extract the repository and open [index.html](index.html) for the English project page or [simulation/index.html](simulation/index.html) for the German lab. In the lab, **Testfahrt** starts the moving scene and **Sensorvergleich** compares six layouts. Both pages work offline. To check the links and rerun the software tests, use Node.js 22 or newer from the repository root.
 
 ```sh
 node tools/check-portfolio.cjs
 node simulation/verify.cjs
 ```
 
-**Before a bench build**, check [sensor 2 wiring](docs/system.md#sensor-2-wiring). The schematic and sketch swap GPIO 25 and 26. The [build guide](docs/system.md#bench-setup) explains the local peer address, required WAV files, library versions and unverified target builds. The prototype has not been validated as a navigation aid.
-
-## Credits
-
-The existing [MIT licence](LICENSE) applies to the shared code. See [sources and credits](docs/credits.md) for the contributors, photographs, CAD attributions and excluded recordings. Future technical development stays private.
+Our two-year Biomedical and Health Engineering diploma received *Sehr gut* and won the Mechatronics category of the 2025 Tiroler Ingenieurpreis. [Sources, contributors and permissions](docs/credits.md) · [MIT licence for the code](LICENSE)

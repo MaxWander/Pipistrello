@@ -50,15 +50,15 @@ choices('views', button => {
 // fields explain the public firmware mapping. This view does not run a model.
 const frames = {
   0: [[303, 361, 163, 370, 276], 3, '03 A3 00', 'Centre', '0.5925',
-      'At the starting position, S3 sees the central box at 163 cm. S5 is next at 276 cm.'],
+      'At the starting position S3 reads 163 cm. Disable it in the hall and S5 becomes the nearest channel at 276 cm.'],
   2: [[345, 133, 336, null, null], 2, '02 85 00', '30° left', '0.6675',
-      'At 2.0 s, the two right channels have no valid return. S2 is closest at 133 cm.'],
+      'Neither right-hand channel returns a valid echo. S2 reads 133 cm, or 85 in hexadecimal.'],
   4: [[329, 85, 86, 348, 244], 2, '02 55 00', '30° left', '0.7875',
-      'At 4.0 s, S2 wins by just 1 cm. The lab’s front-weighted alternative would choose S3.'],
+      'S2 is 1 cm closer than S3. Giving more weight to the centre, as the lab can do, would select S3 instead.'],
   6: [[320, 337, 86, 85, 339], 4, '04 55 00', '30° right', '0.7875',
-      'At 6.0 s, S4 wins by 1 cm. The distance matches the 4.0 s frame, but the sound comes from the right.'],
+      'The nearest echo is still 85 cm away. The first byte changes from 02 to 04, selecting the file for 30° right at the same volume.'],
   8: [[null, 328, 145, 133, 346], 4, '04 85 00', '30° right', '0.6675',
-      'At 8.0 s, S4 remains closest. The longer distance lowers the volume setting.']
+      'S4 still selects the file for 30° right. At 133 cm the volume setting drops from 0.7875 to 0.6675.']
 };
 choices('times', button => {
   const [values, id, bytes, sound, setting, note] = frames[button.dataset.second];

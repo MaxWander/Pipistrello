@@ -1,53 +1,79 @@
-# Prüfläufe für den ESP32-S3
+# Testing the ESP32-S3 selection rule
 
-Der Prüfstand überprüft, ob die Auswahllogik zu fünf simulierten Distanzen jeweils die erwartete Sensor-ID und Entfernung liefert. Jeder Versuchszeitpunkt enthält genau fünf Kanäle. Die Testvektoren werden vor dem ersten Telegramm festgehalten. Ein Durchlauf benutzt die fünf Standardszenen mit den aktuellen Sensorparametern. Verschobene und hinzugefügte Objekte der frei bearbeiteten Szene gehören nicht zur Serie.
+The rig checks whether the browser and a second implementation choose the same sensor ID and distance from five simulated ranges. Try **Virtuelles Board** first, or see the [ESP32-S3 setup and sample messages](firmware/README.md) to use a physical board.
 
-## Ohne Board beginnen
+Before sending the first request, the rig records all five ranges at each time step. Both implementations receive the same inputs. Each run uses the five standard scenes with your current sensor settings. Objects you moved or added in the live view do not affect the run.
 
-1. Öffne den Prüfstand und wähle den virtuellen Testpartner sowie die Kurzserie.
-2. Starte die Prüfung. Ohne eingestreuten Antwortfehler werden 100 passende Antworten erwartet.
-3. Aktiviere den virtuellen Testfehler und wiederhole den Lauf. Beim fünften Schritt sollte sich das Ergebnis ändern. Erwartet werden 99 passende Antworten und eine Abweichung. Im CSV trägt genau diese Zeile den Wert 1 in der Spalte `injiziert`.
-4. Vergleiche `soll_id` mit `ist_id` und `soll_cm` mit `ist_cm`. Die virtuelle Prüfung verarbeitet die Eingaben in JavaScript. Der Testfehler wird gezielt in der Antwort erzeugt, unabhängig von der eingestellten Messstreuung.
+## Run a test without hardware
 
-Der virtuelle Testpartner öffnet keinen Anschluss. Die Anzeige ist zeitlich gestaffelt, damit sich der Fortschritt verfolgen lässt. Auf diese Weise entstehen keine Messwerte zur Hardwaregeschwindigkeit. Die CSV-Spalte `usb_ms` bleibt leer.
+1. Open **Prüfstand**. Select **Virtuelles Board** and **Kurztest · 100**.
+2. Click **Prüflauf starten**. With fault injection off, all 100 replies should match.
+3. Enable **Eine falsche Antwort simulieren** and run the test again. Expect 99 matches and one mismatch. Click **Prüfprotokoll** to export the CSV. Only step 5 should have `injiziert` set to `1`.
+4. Compare `soll_id` with `ist_id` and `soll_cm` with `ist_cm`. The virtual board changes only its reply. Noise can change the input ranges, but both implementations still receive the same five values.
 
-## Mit einem echten Board prüfen
+With the default settings, step 5 corresponds to **Testhalle** at 4.0 s. The short test takes every tenth sample, so the same frame appears at step 41 in the [full run](examples/Pruefstand_virtuell.csv).
 
-1. Sichere den bisherigen Sketch. Bereite den ESP32-S3 nach der [Anleitung zur Firmware](firmware/README.md) mit [PipistrelloHIL.ino](firmware/PipistrelloHIL/PipistrelloHIL.ino) vor. Der Upload ersetzt das laufende Programm. Ein USB-Datenkabel genügt.
-2. Schließe den seriellen Monitor. Öffne die Anwendung in einem Desktopbrowser mit Web Serial und wähle den Port des vorbereiteten Geräts. Lass die Live-Simulation laufen, bis mindestens eine gültige Antwort vorliegt.
-3. Wechsle zur USB-Prüfung. Beginne mit der Kurzserie. Führe für die vollständige Auswertung die Vollserie aus. Exportiere die Ergebnisse vor dem nächsten Versuch.
-4. Prüfe getrennt, wie oft eine Antwort abwich und wie oft sie ausblieb. Auch ein abgeschlossener Lauf kann abweichende Werte oder einzelne Zeitüberschreitungen enthalten.
+| Channel | S1 | S2 | S3 | S4 | S5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Range (cm) | 329 | **85** | 86 | 348 | 244 |
 
-Der Browser schickt eine Zeile mit der Sequenznummer und fünf Distanzen bei 115200 Baud. Das Board antwortet mit derselben Sequenznummer, der gewählten ID und dem Abstand. Die [Protokollbeschreibung](firmware/README.md) enthält konkrete Beispiele. Während der Prüfung pausiert das Senden der Live-Werte. Die nächste Anfrage folgt erst nach Antwort oder Zeitüberschreitung. Bei USB-Abbruch stoppt die Serie ohne automatischen Wechsel zum virtuellen Testpartner.
+S2 wins by 1 cm. The injected reply reports ID 0 and −1 cm instead of ID 2 and 85 cm. Fault injection still changes the fifth reply when some sensors are disabled. If no channel has an echo, the virtual board returns ID 1 and 100 cm for that step.
 
-## Ergebnis interpretieren
+![The short test flags the fifth reply as the only mismatch](examples/Testfehler.jpg)
 
-Im Livebetrieb zeigt die Szene die USB-Antwort zusätzlich zur orange markierten Referenz des Rechners an. Unter **USB-Verbindung** kannst du **Live-Ton durch ESP32-Antwort steuern** aktivieren. Schalte zusätzlich den Ton in der Kopfzeile ein. Nur wenn ID und Abstand zur Minimum-Regel passen, alle fünf Distanzen noch dem aktuellen Vektor entsprechen und die Antwort spätestens nach 250 ms eingetroffen ist, darf ein Impuls erklingen. Die 250 ms sind ein frei gesetztes Zeitlimit für die Demo. Die Wiedergabe bleibt auf dem Rechner. Die Prüfreihe protokolliert separat und bleibt stumm. Nach unerwartetem Abziehen bleiben angeforderte Board-Töne aus. Deaktiviere die Option für lokale Töne wieder im Verbindungsdialog.
+The virtual board runs in JavaScript without opening a serial port. Brief pauses make progress visible. They give no indication of ESP32 performance, and the `usb_ms` column stays blank.
 
-![Beispiel mit absichtlich falscher fünfter Antwort](examples/Testfehler.jpg)
+## Run a test over USB
 
-| Feld | Bedeutung |
+1. Back up the current sketch. Follow the [firmware guide](firmware/README.md) to upload [PipistrelloHIL.ino](firmware/PipistrelloHIL/PipistrelloHIL.ino) to the ESP32-S3. Uploading replaces the running program. A USB data cable is the only connection required.
+2. Close the serial monitor. Open the lab in a desktop browser that supports Web Serial. Choose **Prüfstand → USB-Verbindung → Port wählen** and select the board’s port. Keep the live simulation running until you receive a valid reply.
+3. Click **Zur Testreihe** and select **ESP32-S3 über USB**. Start with **Kurztest · 100**. Choose **Volltest · 1.000** for all samples. Export each **Prüfprotokoll** before starting another run.
+4. Check mismatches and timeouts separately. A completed run can include both.
+
+At 115200 baud, the browser sends one line containing a sequence number and five ranges. The board replies with the same sequence number, the selected ID and its distance. See the [serial protocol](firmware/README.md) for examples.
+
+The rig suspends live transmissions during a run. It waits for a reply or timeout before sending the next request. A USB disconnect stops the run. The rig never switches to the virtual board automatically.
+
+## Interpret the live display
+
+The orange highlight follows the selected live rule. The USB reply appears separately. The rig always checks the reply against the nearest valid echo, even when **Frontal gewichtet · Versuch** is selected.
+
+To let board replies trigger live audio, open **USB-Verbindung**, enable **Live-Ton durch ESP32-Antwort steuern** and turn on sound in the header. The computer plays a pulse only when all three conditions hold.
+
+- The ID and distance agree with the nearest-echo rule.
+- All five input ranges still match the current readings.
+- The reply arrives within 250 ms.
+
+The 250 ms limit is a demo setting. Test runs log results separately and stay silent. If the board disconnects unexpectedly, board-triggered tones stop. Clear the option in the connection dialog to restore local tones.
+
+## Read the CSV
+
+| Field | Meaning |
 | --- | --- |
-| `modus` | `virtual` für den JavaScript-Partner oder `usb` für eine Portverbindung |
-| `serie` | `kurz` nutzt jeden zehnten Vektor, also 20 je Szene. `voll` nutzt alle 200 je Szene. |
-| `laufstatus` | `completed` für abgeschlossen, `stopped` für manuell abgebrochen, `error` für eine unterbrochene Prüfung |
-| `schritt`, `szene`, `zeit_s` | Fortlaufende Nummer, Name der Szene und Zeitpunkt in der simulierten Bewegung. Die Vollserie reicht je Szene von 0 bis 19,9 s. |
-| `seq` | Nummer des Telegramms. Nach 65535 folgt 0. |
-| `s1_cm` bis `s5_cm` | Fünf Eingaben in Zentimetern, jeweils −1 bei fehlendem Echo oder deaktiviertem Kanal |
-| `soll_id`, `soll_cm` | Kleinstes gültiges Echo. Bei Gleichstand gilt die kleinere Sensor-ID. Sind alle Kanäle ungültig, lauten die Werte 0 und −1. |
-| `ist_id`, `ist_cm` | Tatsächliche Antwort. Beide Felder bleiben bei Zeitüberschreitung leer. |
-| `ergebnis` | `pass` für Übereinstimmung beider Werte, `mismatch` für eine inhaltliche Abweichung, `timeout` bei fehlender gültiger Antwort innerhalb von 1,5 s |
-| `injiziert` | 1 beim absichtlichen Antwortfehler im virtuellen Modus. Der USB-Modus verwendet immer 0. |
-| `usb_ms` | Vom Senden bis zum Eintreffen einer gültigen Antwort einschließlich Browser, USB-Transport und Sketch. Der Mittelwert umfasst nur eingegangene Antworten. |
+| `modus` | `virtual` for the JavaScript implementation or `usb` for the serial connection. |
+| `serie` | `kurz` takes every tenth sample, or 20 per scene. `voll` uses all 200 per scene. |
+| `laufstatus` | `completed` means the run finished, `stopped` means the operator cancelled it, and `error` indicates an interruption. |
+| `schritt`, `szene`, `zeit_s` | Step number, scene name and simulated time. Each scene in a full run spans 0 to 19.9 s. |
+| `seq` | Message sequence number. It wraps from 65535 to 0. |
+| `s1_cm` to `s5_cm` | Five inputs in centimetres. A missing echo or a disabled channel gives −1. |
+| `soll_id`, `soll_cm` | Expected ID and shortest valid distance. The lower ID wins a tie. If no channel is valid, the values are 0 and −1. |
+| `ist_id`, `ist_cm` | Actual ID and distance. Both fields stay blank on timeout. |
+| `ergebnis` | `pass` means both values match, `mismatch` means at least one differs, and `timeout` means no valid reply arrived within 1.5 s. |
+| `injiziert` | `1` marks the deliberate fault in virtual mode. USB runs always record `0`. |
+| `usb_ms` | Round-trip time from sending a request to receiving a valid reply, including the browser, USB transport and sketch. The mean includes only received replies. |
 
-Nach drei aufeinanderfolgenden Zeitüberschreitungen beendet der Prüfstand die Serie. Ungültig formatierte, doppelte oder veraltete Antworten lösen keine positive Prüfung aus. Ein Abbruch erhält die bis dahin protokollierten Schritte. Die Prüfung kontrolliert die Minimum-Regel des Sketches, auch bei frontal gewichteter Live-Anzeige. Die Ergebnisse erlauben keine Aussage über die reale Ultraschallmessung, Audioverzögerung oder Eignung des Helms zur Navigation.
+The last six fields record the configuration. `azimut_grad` and `neigung_grad` list azimuth and tilt in degrees from S1 to S5. Next come range (`reichweite_cm`), full beam angle (`kegel_grad`), measurement noise (`streuung_cm`) and the disabled-channel mask (`ausfallmaske`). A mask of `S00100` means S3 was disabled. A missing echo alone leaves that bit clear.
 
-## Automatisierte Tests
+Three consecutive timeouts stop the run. Malformed, duplicate or stale replies cannot produce a pass. If the run stops early, you can still export the steps logged so far.
 
-Im Projektverzeichnis ausführen
+A passing replay checks the selection logic. It gives no evidence about physical ultrasonic echoes, audio latency or the helmet’s suitability for navigation. The ESP32-S3 build and a physical USB run remain unverified.
+
+## Automated tests
+
+From `simulation/`, run the serial and test-rig suites with Node.js 22 or later.
 
 ```sh
 node --test tests/serial.cjs tests/rig.cjs
 ```
 
-Diese Tests verwenden simulierte serielle Datenströme. Sie decken unter anderem den virtuellen Volltest, den absichtlichen Fehler, Sequenzüberlauf, Timeouts, Trennung des Ports, manuellen Abbruch und CSV-Werte ab.
+These tests use simulated serial streams. They cover the full virtual run, fault injection, sequence rollover, timeouts, disconnections, manual cancellation and CSV values.
