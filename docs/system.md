@@ -1,5 +1,7 @@
 # Pipistrello firmware reference
 
+[Project home](../README.md) · [Data flow](overview.md) · [Ranging experiments](sensing.md) · [Bench checks](verification.md)
+
 ## Sensor 2 wiring
 
 The two project records disagree. Check continuity on the actual board before choosing a mapping.
@@ -8,6 +10,8 @@ The two project records disagree. Check continuity on the actual board before ch
 | --- | --- | --- |
 | [Sensor schematic](../hardware/schematic/sensor_board_schematic.pdf) | GPIO 25 | GPIO 26 |
 | [Sensor sketch](../firmware/sensor_node/sensor_node.ino) | GPIO 26 | GPIO 25 |
+
+The [temperature demo](../firmware/examples/temperature_compensated_ranging_demo/temperature_compensated_ranging_demo.ino) uses the sensor sketch mapping. The [OLED demo](../firmware/examples/oled_startup_demo/oled_startup_demo.ino) uses the schematic mapping for sensor 2 and GPIO 23 for trigger 3 instead of GPIO 12 in the integrated sketch. Check [other differences between board revisions](electronics.md#check-the-board-revision) as well.
 
 The firmware retains the archived V8 assignment. The project archive does not establish which wiring was used on the final helmet.
 
@@ -39,6 +43,8 @@ Packet length selects the message type. Multi-byte values use little-endian orde
 
 The audio node sets volume to `1 − min(distance_cm, 400) / 400`. A return at 400 cm has zero gain. The battery indicator linearly maps ADC-derived voltage to a percentage. It is an estimate.
 
+The startup test reports whether an echo passed the filter. An empty field can produce the same result as a disconnected module. During normal operation the one-slot obstacle queue keeps the newest packet. The four-slot status queue takes priority when the main loop polls it.
+
 ## Audio assets
 
 Place the following files in the microSD root. Match the names used in the [receiver](../firmware/audio_node/audio_node.ino).
@@ -52,11 +58,20 @@ Place the following files in the microSD root. Match the names used in the [rece
 
 The [MATLAB example](../audio/matlab/generate_warning_tone.m) creates a 443 Hz source tone with fades. Creating the five stereo cues requires a separate binaural processing step.
 
+The archived V5 copies use different azimuth conventions. Follow the filenames in this repository for this receiver. See the [angle comparison](mechanics.md#three-angle-references).
+
+## Bench setup
+
+1. Install the Arduino IDE, ESP32 board package and libraries listed below. Confirm the pin assignments on the actual revision first.
+2. Supply your own WAV files on microSD. After a successful target build, load the audio sketch and read its station address at 115200 baud.
+3. Copy [peer_config.example.h](../firmware/sensor_node/peer_config.example.h) to `peer_config.h` beside the sender and set the six address bytes locally. This file is ignored. The default all-zero address stops setup before the ranging tasks start.
+4. Build the sender for the installed board. Start the audio node first. Check each sensor individually on the bench, then remove the targets and verify that no new directional cue starts. A cue already playing can finish.
+
 ## Build environment
 
 The original project records Arduino IDE 2.3.4, MATLAB R2024b, Audacity 3.7.1, Inventor 2025 and Altium 2022. The archive omits the original ESP32 core version.
 
-The following versions describe the attempted build environment. Compilation stopped before the Windows Xtensa compiler could start. Compatibility still needs verification.
+The following versions describe the attempted build environment. Windows reported “Illegal System DLL Relocation” when launching the Xtensa compiler. Desktop checks with simulated APIs cannot verify an ESP32 build. See the [test record](verification.md#reproduce-the-checks).
 
 | Component | Version or target |
 | --- | --- |
@@ -70,8 +85,10 @@ From the repository root, with the core and libraries installed, run the followi
 ```sh
 arduino-cli compile --fqbn esp32:esp32:esp32 firmware/sensor_node
 arduino-cli compile --fqbn esp32:esp32:esp32 firmware/audio_node
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/examples/oled_startup_demo
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/examples/temperature_compensated_ranging_demo
 ```
 
 ## Firmware provenance
 
-The sender and receiver derive from the V8/V5 ESP-NOW pair in the joint project archive. An earlier I²C design also appears in the original records. The repository version moves the peer address to local configuration, transfers SD access from the radio callback to the main loop, and sends ID 0 when a scan yields no valid echo.
+The sender and receiver derive from the V8/V5 ESP-NOW pair in the joint project archive. An earlier I²C design also appears in the original records. The repository version moves the peer address to local configuration, transfers SD access from the radio callback to the main loop, and sends ID 0 when a scan yields no valid echo. The temperature example restores two missing `snprintf` buffer lengths from the submitted school archive. Its display loop retains the original acquisition behaviour.

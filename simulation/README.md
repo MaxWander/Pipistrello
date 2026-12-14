@@ -8,7 +8,7 @@ Where do obstacles fall between the ultrasonic beams? This browser lab compares 
 
 ## Try a failure in two minutes
 
-Open `simulation/index.html` from the downloaded `simulation-lab` branch in desktop Chrome or Edge. The interface is in German. The standalone simulation needs no board, build or web server.
+Open `simulation/index.html` from the extracted repository in desktop Chrome or Edge. The interface is in German. The standalone simulation needs no board, build or web server.
 
 1. Click **Testfahrt** to move through the hall. Watch the sensor ID above the distance plot.
 2. Disable **S3**. Observe how the selected direction changes when the center sensor drops out.
@@ -65,8 +65,9 @@ The C++ sketch passed **1,000 replay frames**, five malformed input cases and on
 
 Measure a real target at the edges of two adjacent beams and compare the results against the model before optimizing another layout.
 
-- [TODO: Add measured beam profiles and an evaluation on held-out physical targets.]
-- [TODO: Add a screen recording of the S3 dropout and the injected failure.]
+Use measured beam profiles and reserve a separate set of physical targets for evaluation. A useful follow-up recording would show the S3 dropout alongside the injected failure.
+
+[Watch the virtual test drive](../media/gallery/hall-test.mp4) · [See the injected fault](examples/Testfehler.jpg) · [Review the validation limits](../docs/verification.md)
 
 The original helmet was a joint project by Maximilian Wander and Sebastian Gmach. I developed the simulation afterwards with help from Codex. The helmet photo comes from our diploma project. [MIT license for the code](../LICENSE).
 

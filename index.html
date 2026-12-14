@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pipistrello — Ultrasonic sensing and directional audio</title>
+  <meta name="description" content="Inside the five-sensor wearable prototype by Maximilian Wander and Sebastian Gmach. Inspect the mechanical design, power system and simulation results.">
+  <link rel="icon" href="site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site/portfolio.css">
+  <noscript><style>@media(max-width:790px){nav{display:none}}</style></noscript>
+  <script defer src="site/portfolio.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#system">Skip to the system walkthrough</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="site/mark.svg" width="38" height="33" alt="" aria-hidden="true">Pipistrello</a>
+    <nav id="navigation" aria-label="Project sections">
+      <a href="#system">System</a><a href="#mechanics">Mechanics</a><a href="#electronics">Electronics</a><a href="#simulation">Simulation</a><a href="#team">Team</a>
+    </nav>
+    <a class="repo" href="https://github.com/MaxWander/Pipistrello"><svg viewBox="0 0 24 24" class="icon" fill="currentColor" aria-hidden="true"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.08c-3.06.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-1-.68.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.57 1.2 3.2.92.1-.71.39-1.2.7-1.47-2.43-.28-5-1.22-5-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.03 1.12a10.44 10.44 0 0 1 5.5 0c2.1-1.42 3.02-1.12 3.02-1.12.61 1.51.23 2.63.12 2.91.7.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.15-5.02 5.43.4.34.75 1.01.75 2.05v3.02c0 .29.2.64.76.53A11 11 0 0 0 12 1Z"/></svg> GitHub <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    <button class="menu" hidden aria-label="Navigation menu" aria-controls="navigation" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+</header>
+<main>
+<section class="hero" aria-labelledby="name">
+  <div class="wrap hero-grid">
+    <div class="intro">
+      <div class="kicker"><span></span> Assistive technology <b>/</b> 2025</div>
+      <h1 id="name">Pipistrello</h1>
+      <p class="lead">A wearable prototype that turns ultrasonic echoes into directional sound.</p>
+      <p class="summary">Five sensors scan for obstacles. A stereo cue signals the direction and distance of the closest echo to a blind or low-vision listener.</p>
+      <div class="actions">
+        <a class="button primary" href="#system">Explore the system <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+        <a class="button secondary" href="#film" id="watch"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg> Watch demo <span>0:15</span></a>
+      </div>
+      <div class="prize"><svg class="award" viewBox="0 0 50 42" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path stroke-width="1.5" d="M22 37Q3 30 11 10M28 37Q47 30 39 10"/><g fill="currentColor" stroke="none"><g transform="translate(0 0) scale(1 1)"><path d="M10 15Q8 9 16 4Q16 10 10 15M9 20Q3 18 4 11Q10 15 9 20M10 26Q3 25 1 19Q8 20 10 26M14 32Q8 33 4 27Q10 27 14 32M21 36Q16 41 9 35Q14 33 21 36M10 21Q10 15 16 13Q15 18 10 21M12 28Q10 22 15 20Q16 25 12 28M18 33Q13 30 17 25Q20 29 18 33"/></g><g transform="translate(50 0) scale(-1 1)"><path d="M10 15Q8 9 16 4Q16 10 10 15M9 20Q3 18 4 11Q10 15 9 20M10 26Q3 25 1 19Q8 20 10 26M14 32Q8 33 4 27Q10 27 14 32M21 36Q16 41 9 35Q14 33 21 36M10 21Q10 15 16 13Q15 18 10 21M12 28Q10 22 15 20Q16 25 12 28M18 33Q13 30 17 25Q20 29 18 33"/></g><path d="m25 10 2.35 5.5 6 .5-4.55 4 1.45 5.9L25 22.8l-5.25 3.1L21.2 20l-4.55-4 6-.5Z"/></g></svg><div><strong>Tiroler Ingenieurpreis 2025</strong><small>Mechatronics category winner</small></div></div>
+    </div>
+    <figure class="product">
+      <img class="dial" src="site/dial.svg" alt="" aria-hidden="true" width="640" height="640">
+      <img class="helmet" src="media/pipistrello_helmet.jpg" width="818" height="948" fetchpriority="high" alt="The completed helmet with five black ultrasonic modules, ivory clips, braided cables and a top-mounted enclosure">
+      <a class="pin pin01" href="#electronics" aria-label="View electronics"><i></i><span>Electronics</span></a>
+      <a class="pin pin02" href="#power" aria-label="View battery"><i></i><span>Battery</span></a>
+      <a class="pin pin03" href="#mechanics" aria-label="View sensor array"><i></i><span>Sensor array</span></a>
+    </figure>
+  </div>
+</section>
+<div class="spec-band">
+  <dl class="wrap specs">
+    <div><dt><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v-2m4 6V7m4 14V3m4 14V7m4 6v-2"/></svg>5 × HC-SR04</dt><dd>Ultrasonic ranging</dd></div>
+    <div><dt><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h6v6H9zM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/></svg>2 × ESP32</dt><dd>Sensor and audio</dd></div>
+    <div><dt><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8Q12-1 22 8M5.5 12q6.5-6 13 0M9 16q3-3 6 0M12 20h.01"/></svg>ESP-NOW</dt><dd>Wireless link</dd></div>
+    <div><dt><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-5a9 9 0 0 1 18 0v5M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z"/></svg>Binaural audio</dt><dd>Directional feedback</dd></div>
+  </dl>
+</div>
+
+<section id="system" class="wrap block">
+  <div class="eyebrow">01 &nbsp; / &nbsp; Signal path</div>
+  <div class="pair">
+    <h2>Which echo<br>becomes sound?</h2>
+    <p>The sensor board sends the closest valid reading to a second ESP32. The channel selects a binaural WAV file. A shorter distance raises the playback level.</p>
+  </div>
+  <div class="trace">
+    <div class="toolbar">
+      <span class="micro">Virtual hall &nbsp; / &nbsp; Saved frames</span>
+      <div class="choices" aria-label="Select a recorded time" role="group" id="times" hidden>
+        <button data-second="0" aria-pressed="false">0.0 s</button><button data-second="2" aria-pressed="false">2.0 s</button><button data-second="4" aria-pressed="true">4.0 s</button><button data-second="6" aria-pressed="false">6.0 s</button><button data-second="8" aria-pressed="false">8.0 s</button>
+      </div>
+    </div>
+    <div class="readings" id="readings" aria-live="polite" aria-atomic="true">
+      <ol class="values">
+        <li><span>S1</span><strong>329</strong><small>cm</small></li>
+        <li class="closest"><span>S2</span><strong>85</strong><small>cm</small></li>
+        <li><span>S3</span><strong>86</strong><small>cm</small></li>
+        <li><span>S4</span><strong>348</strong><small>cm</small></li>
+        <li><span>S5</span><strong>244</strong><small>cm</small></li>
+      </ol>
+      <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      <div class="packet"><span>ESP-NOW · HEX</span><strong>02 55 00</strong></div>
+      <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      <div class="cue"><span>STEREO CUE</span><strong>30° left</strong><small>Volume setting 0.7875</small></div>
+    </div>
+    <p id="frame-note">At 4.0 s, S2 wins by just 1 cm. The lab’s front-weighted alternative would choose S3.</p>
+  </div>
+  <div class="under"><p>Recorded simulation inputs with the helmet firmware’s packet and WAV mapping. A dash means no valid echo.</p><a href="media/figures/signal-path.svg">System diagram <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+</section>
+
+<section id="mechanics" class="surface">
+  <div class="wrap block">
+    <div class="eyebrow">02 &nbsp; / &nbsp; Mechanical design</div>
+    <div class="pair">
+      <h2>Five adjustable<br>sensor mounts</h2>
+      <p>The earlier helmet used cable ties. Maximilian designed a curved carrier with five bolted clips so each sensor could tilt independently. He modelled the support and enclosures in Inventor and printed them in PLA.</p>
+    </div>
+    <div class="cad-switch choices" id="views" role="group" aria-label="CAD view" hidden>
+      <button aria-controls="sensor-array" aria-pressed="true">Assembly</button>
+      <button aria-controls="sensor-array-exploded" aria-pressed="false">Exploded</button>
+      <button aria-controls="sensor-module-exploded" aria-pressed="false">One module</button>
+      <button aria-controls="enclosure-evolution" aria-pressed="false">Enclosures</button>
+    </div>
+    <div class="cad" aria-live="polite">
+      <figure id="sensor-array">
+        <a href="media/cad/sensor-array-light.webp"><img src="media/cad/sensor-array-light.webp" loading="lazy" alt="Five sensor modules fitted to the curved carrier"></a>
+        <figcaption><span class="micro">CAD &nbsp; / &nbsp; 01</span>The printed carrier aligns five adjustable ultrasonic modules.</figcaption>
+      </figure>
+      <figure id="sensor-array-exploded">
+        <a href="media/cad/sensor-array-exploded-light.webp"><img src="media/cad/sensor-array-exploded-light.webp" loading="lazy" alt="The five clips, fasteners, transducers and blue rings separated from the curved support"></a>
+        <figcaption><span class="micro">CAD &nbsp; / &nbsp; 02</span>Two M3 screws secure each clip. The retaining rings are shown in blue.</figcaption>
+      </figure>
+      <figure id="sensor-module-exploded">
+        <a href="media/cad/sensor-module-exploded-light.webp"><img src="media/cad/sensor-module-exploded-light.webp" loading="lazy" alt="Clip, retaining rings and two shell halves separated around the ultrasonic board"></a>
+        <figcaption><span class="micro">CAD &nbsp; / &nbsp; 03</span>The sensor board sits between two shell halves. The case pivots in a clip.</figcaption>
+      </figure>
+      <figure id="enclosure-evolution">
+        <a href="media/cad/enclosure-evolution-light.webp"><img src="media/cad/enclosure-evolution-light.webp" loading="lazy" alt="Three versions of the electronics enclosure with changes to the mounting and openings"></a>
+        <figcaption><span class="micro">CAD &nbsp; / &nbsp; 04</span>Electronics enclosures, left to right — initial design, revision 9 and revision 10 at the same scale.</figcaption>
+      </figure>
+    </div>
+    <div class="under"><p>Case, clip and rings adapted from <a href="https://www.thingiverse.com/thing:1799012">SavageRodent’s adjustable cradle</a>, Creative Commons Attribution. Components recoloured and separated for illustration.</p><a href="media/gallery/predecessor.jpg">Earlier student helmet <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+    <details>
+      <summary>Why do the mounting and audio angles differ?</summary>
+      <p>The diploma drawing and default simulation use 35° spacing. The ring pairs in this archived CAD assembly indicate about 37.5° per step. The receiver selects WAV files labelled at 30° intervals. These records describe different things. The physical beam axes and perceived direction still require measurement.</p>
+    </details>
+  </div>
+</section>
+<section id="electronics" class="wrap block">
+  <div class="eyebrow">03 &nbsp; / &nbsp; Electronics</div>
+  <div class="pair">
+    <h2>From breadboard<br>to etched copper</h2>
+    <p>Maximilian compared infrared, optical time of flight and ultrasound. He chose the HC-SR04 for its range, availability and independence from ambient light. The custom sensor board routes its traces on one side for in-house etching.</p>
+  </div>
+  <div class="photos">
+    <a href="media/gallery/ranging-bench.jpg"><figure><img src="media/gallery/ranging-bench.jpg" alt="Two wired HC-SR04 modules on a breadboard" loading="lazy"><figcaption><span class="micro">01</span>Ranging experiment <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></figcaption></figure></a>
+    <a href="media/gallery/board-components.jpg"><figure><img src="media/gallery/board-components.jpg" alt="Prototype sensor board with step-up module and ESP32" loading="lazy"><figcaption><span class="micro">02</span>Component side <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></figcaption></figure></a>
+    <a href="media/gallery/board-copper.jpg"><figure><img src="media/gallery/board-copper.jpg" alt="Copper traces and solder joints on an early board" loading="lazy"><figcaption><span class="micro">03</span>Copper side <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></figcaption></figure></a>
+  </div>
+  <div class="power" id="power">
+    <figure><a href="media/cad/battery-case-light.webp"><img src="media/cad/battery-case-light.webp" alt="Battery enclosure with the revised mount and display aperture" loading="lazy"></a></figure>
+    <div><h3>Why give audio its own cell?</h3>
+      <p>In an early test, the supply dropped from 3.7 V to 0.9 V under load. Swapping the cell did not fix it. The team traced the problem to the original battery holder board.</p>
+      <p>After the switch to ESP-NOW, the shared supply became unstable again. Separating the audio supply restored stable operation in the project trial. A revised rear enclosure made room for the third cell.</p>
+      <div class="sources"><a href="media/figures/power.svg">Power diagram <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="hardware/schematic/sensor_board_schematic.pdf">Sensor board PDF <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="hardware/schematic/power_board_schematic.pdf">Power PCB PDF <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+    </div>
+  </div>
+</section>
+<section class="lab" id="simulation">
+  <div class="wrap block">
+    <div class="eyebrow">04 &nbsp; / &nbsp; Simulation Lab</div>
+    <div class="pair">
+      <h2>Where are the gaps?</h2>
+      <p>After the diploma, Maximilian built a virtual test hall and a separate layout study with help from Codex. The study puts the same 12,000 synthetic targets in front of six layouts.</p>
+    </div>
+    <div class="lab-grid">
+      <figure id="film">
+        <video controls playsinline preload="none" poster="media/gallery/test-hall.jpg" src="media/gallery/hall-test.mp4" aria-label="Silent simulation of a moving helmet with five ultrasonic beams" aria-describedby="film-note"></video>
+        <figcaption id="film-note">15 s · Silent test drive. The closest echo switches between the centre, right and left channels as the virtual helmet turns.</figcaption>
+      </figure>
+      <div class="results">
+        <h3>Geometric coverage</h3>
+        <p>Targets inside at least one modelled beam</p>
+        <div class="result"><div><span>5 ultrasonic modules</span><strong>32.98%</strong></div><div class="track"><i style="width:32.98%"></i></div></div>
+        <div class="result"><div><span>7 ultrasonic modules</span><strong>49.75%</strong></div><div class="track"><i style="width:49.75%"></i></div></div>
+        <div class="result"><div><span>9 ultrasonic modules</span><strong>60.04%</strong></div><div class="track"><i style="width:60.04%"></i></div></div>
+        <p>Each configuration also changes the pointing angles. These percentages describe model geometry only. Real detection rates remain unknown.</p>
+        <a class="button" href="simulation/index.html">Open the lab <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        <a class="csv" href="simulation/examples/Sensorvergleich.csv" download>Study CSV <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+      </div>
+    </div>
+    <p class="lab-note">The original lab runs in German on desktop browsers. Select <strong>Testfahrt</strong> to start the drive, or <strong>Sensorvergleich</strong> to inspect all six layouts.</p>
+  </div>
+</section>
+
+<section id="team" class="wrap block">
+  <div class="eyebrow">05 &nbsp; / &nbsp; Project team</div>
+  <div class="pair">
+    <h2>Two years in<br>Innsbruck</h2>
+    <p>Maximilian Wander and Sebastian Gmach built and tested the prototype together at HTL Anichstraße in Innsbruck. Their Biomedical and Health Engineering diploma received the highest grade, <em>Sehr gut</em>.</p>
+  </div>
+  <div class="people">
+    <article><h3>Maximilian Wander</h3><span class="micro">Hardware and sensing</span><p>Sensor evaluation, carrier and enclosure design, 3D printing, Altium schematics and PCBs, power distribution, parallel FreeRTOS ranging experiments and temperature compensation.</p></article>
+    <article><h3>Sebastian Gmach</h3><span class="micro">Software and feedback</span><p>Software and feedback lead, including binaural sound processing, playback on the audio kit, ESP-NOW integration, spoken system status and battery display software.</p></article>
+  </div>
+  <details><summary>What was verified?</summary>
+    <p>The desktop suite passed 40 tests and reproduced 48 layout-study rows. A separate C++ replay checked 1,000 simulated frames with a mock serial port. Target builds, physical radio timing, measured beam profiles and battery runtime remain open.</p>
+    <p>The integrated firmware scans five channels in sequence while a separate task reads temperature. The parallel prototype uses one task per sensor. The sensor 2 wiring in the schematic differs from the firmware.</p>
+  </details>
+  <details><summary>What did prospective users say?</summary>
+    <p>During a visit to an association for blind people in Innsbruck, the team heard a suggestion for a headband that could complement a cane. This feedback points to a smaller design. The helmet has not been validated as a navigation aid.</p>
+  </details>
+</section>
+</main>
+<footer><div class="wrap">
+  <div><a class="brand" href="#top"><img src="site/mark.svg" width="32" height="28" alt="" aria-hidden="true">Pipistrello</a>
+  <span>Research prototype · Not validated for navigation</span></div>
+  <div><a href="https://github.com/MaxWander/Pipistrello">View repository <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="#top">Back to top ↑</a></div>
+</div></footer>
+<dialog id="player" aria-labelledby="demo-heading">
+  <div class="toolbar"><h2 id="demo-heading">Virtual test drive</h2><button aria-label="Close demo"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+  <div id="movie"></div>
+</dialog>
+</body>
+</html>

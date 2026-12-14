@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="400" viewBox="0 0 1120 400" role="img" aria-labelledby="title description">
+  <title id="title">Geometric coverage</title><desc id="description">Targets intersecting a modelled beam with all sensors active and after the most damaging single failure. Assumed angles differ between layouts.</desc>
+  <style>text{font-family:Arial,Helvetica,sans-serif;text-anchor:middle}.head{font-size:21px;font-weight:600}.desc{font-size:17px}.meta{font:600 16px 'Courier New',monospace;letter-spacing:1px;fill:#1559bd}.wire{stroke:#205ec3;fill:none;stroke-width:2.4;marker-end:url(#arrow)}</style>
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#205ec3"/></marker></defs>
+  <rect width="1120" height="400" fill="#f3f6f9"/>
+  <text x="34" y="39" class="meta" style="text-anchor:start">PIPISTRELLO   /   03   /   GEOMETRIC COVERAGE</text>
+  <path d="M34 59H1086" stroke="#ced9e3"/>
+  <rect x="34" y="84" width="14" height="14" fill="#205ec3"/><text x="58" y="98" class="desc" fill="#162b41" style="text-anchor:start">All modules</text>
+  <rect x="190" y="84" width="14" height="14" fill="#66839d"/><text x="214" y="98" class="desc" fill="#162b41" style="text-anchor:start">Remaining after worst single failure</text>
+  <text x="1083" y="98" class="desc" fill="#465d71" style="text-anchor:end">12,000 synthetic targets per layout</text>
+  <path d="M198 125v220" stroke="#c3cfda"/><text class="desc" x="198" y="373" fill="#465d71">0%</text>
+  <path d="M367.20000000000005 125v220" stroke="#c3cfda"/><text class="desc" x="367.20000000000005" y="373" fill="#465d71">20%</text>
+  <path d="M536.4000000000001 125v220" stroke="#c3cfda"/><text class="desc" x="536.4000000000001" y="373" fill="#465d71">40%</text>
+  <path d="M705.6 125v220" stroke="#c3cfda"/><text class="desc" x="705.6" y="373" fill="#465d71">60%</text>
+  <path d="M874.8000000000001 125v220" stroke="#c3cfda"/><text class="desc" x="874.8000000000001" y="373" fill="#465d71">80%</text>
+  <path d="M1044 125v220" stroke="#c3cfda"/><text class="desc" x="1044" y="373" fill="#465d71">100%</text>
+  <text class="head" x="104" y="168" fill="#162b41">5 modules</text>
+  <rect x="198" y="136" width="279.01" height="20" fill="#205ec3"/><text x="490.01" y="152" fill="#162b41" class="desc" style="text-anchor:start">32.98%</text>
+  <rect x="198" y="162" width="217.59" height="20" fill="#66839d"/><text x="428.59" y="178" fill="#162b41" class="desc" style="text-anchor:start">25.72%</text>
+  <text class="head" x="104" y="242" fill="#162b41">7 modules</text>
+  <rect x="198" y="210" width="420.89" height="20" fill="#205ec3"/><text x="631.88" y="226" fill="#162b41" class="desc" style="text-anchor:start">49.75%</text>
+  <rect x="198" y="236" width="361.24" height="20" fill="#66839d"/><text x="572.24" y="252" fill="#162b41" class="desc" style="text-anchor:start">42.70%</text>
+  <text class="head" x="104" y="316" fill="#162b41">9 modules</text>
+  <rect x="198" y="284" width="507.94" height="20" fill="#205ec3"/><text x="718.94" y="300" fill="#162b41" class="desc" style="text-anchor:start">60.04%</text>
+  <rect x="198" y="310" width="453.79" height="20" fill="#66839d"/><text x="664.79" y="326" fill="#162b41" class="desc" style="text-anchor:start">53.64%</text>
+</svg>

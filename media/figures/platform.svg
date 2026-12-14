@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="28" viewBox="0 0 510 28" role="img" aria-label="Two ESP32 boards, five HC-SR04 sensors, FreeRTOS and ESP-NOW">
+  <rect x="0" width="120" height="28" rx="5" fill="#20354b"/><circle cx="15" cy="14" r="3" fill="#86c0ff"/><text x="27" y="19" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="14" fill="#ffffff">2 × ESP32</text>
+  <rect x="129" width="141" height="28" rx="5" fill="#20354b"/><circle cx="144" cy="14" r="3" fill="#86c0ff"/><text x="156" y="19" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="14" fill="#ffffff">5 × HC-SR04</text>
+  <rect x="279" width="110" height="28" rx="5" fill="#20354b"/><circle cx="294" cy="14" r="3" fill="#86c0ff"/><text x="306" y="19" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="14" fill="#ffffff">FreeRTOS</text>
+  <rect x="398" width="112" height="28" rx="5" fill="#20354b"/><circle cx="413" cy="14" r="3" fill="#86c0ff"/><text x="425" y="19" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="14" fill="#ffffff">ESP-NOW</text>
+</svg>

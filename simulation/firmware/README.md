@@ -29,4 +29,4 @@ IDs 1–5 run from left to right. Valid inputs are 1–400 cm or −1 for a miss
 
 The desktop harness compiled the same sketch against a mock serial interface. All 1,000 stored frames, five malformed inputs and one boundary case passed. ESP32-S3 compilation and real USB timing have not been verified. A USB round trip includes transport and host processing, so it cannot measure the helmet's warning latency.
 
-[TODO: Add a board photo, exact board revision and USB latency distribution after a hardware run.]
+For a future hardware run, record a board photo, the exact revision and the USB latency distribution alongside the raw frames.

@@ -1,6 +1,6 @@
 # Welche Sensoranordnung deckt den Raum vor dem Helm ab?
 
-[Labor starten](README.md#in-zwei-minuten-ausprobieren) · [48 CSV-Zeilen](examples/Sensorvergleich.csv) · [Rechenmodell](src/architectures.js) · [Tests](tests/architectures.cjs)
+[Labor starten](README.md#try-a-failure-in-two-minutes) · [48 CSV-Zeilen](examples/Sensorvergleich.csv) · [Rechenmodell](src/architectures.js) · [Tests](tests/architectures.cjs)
 
 **Der größte geometrische Gewinn im Standardversuch entsteht mit neun Ultraschallsensoren.** Sie treffen 7.205 von 12.000 virtuellen Zielen. Die fünf ursprünglichen Richtungen treffen 3.957. Für einen ersten Umbau ist ein einzelner mittiger ToF-Sensor interessant. Im Nahbereich steigt die simulierte Abdeckung damit von 47,83 % auf 63,14 %, während die fünf Schallrichtungen erhalten bleiben.
 

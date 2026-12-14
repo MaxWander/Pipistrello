@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="390" viewBox="0 0 1120 390" role="img" aria-labelledby="title description">
+  <title id="title">Signal path</title><desc id="description">Five sensors, temperature and voltage feed the sensor node. A three-byte obstacle message selects a recording and playback level at the audio node.</desc>
+  <style>text{font-family:Arial,Helvetica,sans-serif;text-anchor:middle}.head{font-size:21px;font-weight:600}.desc{font-size:17px}.meta{font:600 16px 'Courier New',monospace;letter-spacing:1px;fill:#1559bd}.wire{stroke:#205ec3;fill:none;stroke-width:2.4;marker-end:url(#arrow)}</style>
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#205ec3"/></marker></defs>
+  <rect width="1120" height="390" fill="#f3f6f9"/>
+  <text x="34" y="39" class="meta" style="text-anchor:start">PIPISTRELLO   /   01   /   SIGNAL PATH</text>
+  <path d="M34 59H1086" stroke="#ced9e3"/>
+  <g transform="translate(34 84)">
+    <rect width="214" height="76" rx="8" fill="white" stroke="#cbd7df" stroke-width="1.5"/>
+    <text class="head" x="107" y="31" fill="#152b41">5 × HC-SR04</text>
+    <text class="desc" x="107" y="56" fill="#465d71">Echo duration</text>
+  </g>
+  <g transform="translate(34 184)">
+    <rect width="214" height="76" rx="8" fill="white" stroke="#cbd7df" stroke-width="1.5"/>
+    <text class="head" x="107" y="31" fill="#152b41">DS18B20</text>
+    <text class="desc" x="107" y="56" fill="#465d71">Air temperature</text>
+  </g>
+  <g transform="translate(34 284)">
+    <rect width="214" height="76" rx="8" fill="white" stroke="#cbd7df" stroke-width="1.5"/>
+    <text class="head" x="107" y="31" fill="#152b41">Voltage divider</text>
+    <text class="desc" x="107" y="56" fill="#465d71">Battery estimate</text>
+  </g>
+  <g transform="translate(307 184)">
+    <rect width="207" height="76" rx="8" fill="#162b41" stroke="#162b41" stroke-width="1.5"/>
+    <text class="head" x="103.5" y="31" fill="white">ESP32 DevKit</text>
+    <text class="desc" x="103.5" y="56" fill="#cfdef0">Nearest echo</text>
+  </g>
+  <g transform="translate(307 284)">
+    <rect width="207" height="76" rx="8" fill="white" stroke="#cbd7df" stroke-width="1.5"/>
+    <text class="head" x="103.5" y="31" fill="#152b41">Two OLEDs</text>
+    <text class="desc" x="103.5" y="56" fill="#465d71">Range and charge</text>
+  </g>
+  <g transform="translate(702 184)">
+    <rect width="204" height="76" rx="8" fill="#162b41" stroke="#162b41" stroke-width="1.5"/>
+    <text class="head" x="102" y="31" fill="white">ESP32 Audio Kit</text>
+    <text class="desc" x="102" y="56" fill="#cfdef0">ES8388 codec</text>
+  </g>
+  <g transform="translate(702 84)">
+    <rect width="204" height="76" rx="8" fill="white" stroke="#cbd7df" stroke-width="1.5"/>
+    <text class="head" x="102" y="31" fill="#152b41">microSD</text>
+    <text class="desc" x="102" y="56" fill="#465d71">Binaural WAVs</text>
+  </g>
+  <g transform="translate(946 184)">
+    <rect width="144" height="76" rx="8" fill="white" stroke="#cbd7df" stroke-width="1.5"/>
+    <text class="head" x="72" y="31" fill="#152b41">Stereo</text>
+    <text class="desc" x="72" y="56" fill="#465d71">Headphones</text>
+  </g>
+  <path class="wire" d="M248 122H276V201H307"/><path class="wire" d="M248 222H307"/><path class="wire" d="M248 322H276V243H307"/>
+  <path class="wire" d="M410 260V284"/><path class="wire" d="M804 160V184"/><path class="wire" d="M906 222H946"/>
+  <path class="wire" stroke-dasharray="7 4" d="M514 222H702"/>
+  <text class="meta" x="608" y="204">ESP-NOW</text><text class="desc" x="608" y="250" fill="#354a62">ID + distance</text>
+  <text class="desc" x="608" y="272" fill="#354a62">3 bytes</text>
+  <text class="desc" x="890" y="321" fill="#354a62">Startup packets carry sensor status</text>
+  <text class="desc" x="890" y="345" fill="#354a62">and the battery estimate separately.</text>
+</svg>
