@@ -250,7 +250,7 @@ void loop() {
 
   for (int i = 0; i < 5; i++) {
     char buffer[20];
-    snprintf(buffer, "Sensor %d: %.2f cm", i + 1, distances[i]);
+    snprintf(buffer, sizeof(buffer), "Sensor %d: %.2f cm", i + 1, distances[i]);
     int16_t width = u8g2.getStrWidth(buffer);
     int16_t xOffset = (SCREEN_WIDTH - width) / 2;
     u8g2.setCursor(xOffset, 10 + (i * 10));
@@ -258,7 +258,7 @@ void loop() {
   }
 
   char tempBuffer[20];
-  snprintf(tempBuffer, "Temp: %.2f C", temperature);
+  snprintf(tempBuffer, sizeof(tempBuffer), "Temp: %.2f C", temperature);
   int16_t tempWidth = u8g2.getStrWidth(tempBuffer);
   int16_t tempOffset = (SCREEN_WIDTH - tempWidth) / 2;
   u8g2.setCursor(tempOffset, 60);
