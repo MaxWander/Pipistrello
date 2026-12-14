@@ -38,7 +38,9 @@ The sensor node measures the five channels in sequence. A separate FreeRTOS task
 
 ## Test the selection logic on a PC
 
-The [Simulation Lab](https://github.com/MaxWander/Pipistrello/tree/simulation-lab/simulation) extends the diploma project with a virtual test hall, a sensor layout comparison and an optional ESP32-S3 test rig. I developed this extension after the diploma project with assistance from Codex.
+The [Simulation Lab](simulation/README.md) extends the diploma project with a virtual test hall, a sensor layout comparison and an optional ESP32-S3 test rig. I developed this extension after the diploma project with assistance from Codex.
+
+[![Test hall showing five sensor beams and distance traces](simulation/examples/Testhalle.jpg)](simulation/README.md)
 
 The desktop suite passed **40 tests** and reproduced all **48 rows** of the layout comparison. A separate C++ replay checked the test rig sketch against **1,000 recorded simulation frames**. These checks cover software behavior. Measuring warning latency and ranging error on the assembled helmet is still open.
 
